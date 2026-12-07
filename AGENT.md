@@ -8,8 +8,9 @@
 ## 0. 30 秒速览
 
 - **做什么**：给骨肉瘤化疗儿童预测「成年下肢长」。输入年龄、性别、当前下肢长，输出乘数 `M`、成年长度、剩余生长 `G`。
-- **现在在哪**：研究阶段。数据表有了（v0.2），算法还在迭代（v0.3 全局平滑只写了代码没跑出结果），产品代码（网页/APP）一行没写。
-- **最近一次可用产物**：工作区 `优化版/中国化疗儿童生长潜能_平滑优化版.xlsx` + 同名日龄 CSV。
+- **现在在哪**：阶段 1 进行中。数据表 v0.2 可用，第一版网页预测器已能双击运行（`src/web/index.html`）；
+  v0.3 全局平滑仍无产物；0–8 岁定版与准确性评估未做。
+- **最近一次可用产物**：`src/web/index.html`（demo）、`data/v0.2/…xlsx`（数据表）。
 - **最要紧的三件事**：① 让 v0.3 能跑并产出物；② 把 0–8 岁段的口径与算法定版；③ 把计算内核抽成纯函数，供网页/公网/鸿蒙三端复用。
 - **绝对不要**：把 0–8 岁外推段当实测、把结果用于手术决策、在依赖里引入装不上的库。
 
@@ -128,19 +129,29 @@ Paley 乘数法给出了一种群体层面的估计：
 ## 6. 复现
 
 ```powershell
-# 环境：本机 Anaconda Python 3.13 已有 numpy/scipy/matplotlib/openpyxl/pandas
+# 环境：本机 Anaconda Python 3.13 已有 numpy/scipy/matplotlib/openpyxl/pandas；Node 24 已装
+
+# 1) 重建前端模型（改了工作簿之后跑；幂等，校验不过不写文件）
 cd D:\LLD_project\LLD_Multiplier
-& C:\Users\Lenovo\anaconda3\python.exe build_global_growth.py   # 目前会因 artifact_tool 失败
+& C:\Users\Lenovo\anaconda3\python.exe tools\build_model.py
+
+# 2) 内核测试
+node --test tests/core.test.js
+
+# 3) v0.3 全局平滑（目前会因 artifact_tool 失败）
+& C:\Users\Lenovo\anaconda3\python.exe build_global_growth.py
 ```
 
 | 脚本 | 依赖 | 产物 | 能否跑 |
 |---|---|---|---|
+| `tools/build_model.py` | openpyxl | `data/v0.2/model.json` + `model.js` | ✅ 可跑、幂等 |
+| `tests/core.test.js` | Node 18+ | 测试结果 | ✅ 8/8 |
 | `build_global_growth.py` | numpy, scipy, **artifact_tool** | 全局平滑版 xlsx + 日龄 csv | ❌ 缺 artifact_tool |
 | `analysis/build_curves.py` | numpy, scipy, matplotlib | v0.1 系数 csv/json + 2 张图 | ⚠️ 需先补 `paley_clean.json` |
 | `analysis/make_excel.py` | 同上 + openpyxl | v0.1 工作簿 | ⚠️ 同上 |
 | `_work/metrics2.py`、`junction.py` | numpy, openpyxl | 控制台指标 / `curves.json` | ✅ 可跑 |
 
-**复现红线**：脚本里现在混着 `D:\LLD_project\...` 绝对路径和系统临时目录路径。迁入 `src/` 时必须改成仓库相对路径 + `pathlib`，并把外部数据显式声明为输入。
+**复现红线**：仓库内脚本用相对路径 + `pathlib`；研究区脚本仍混着 `D:\LLD_project\...` 与系统临时目录路径，迁入时必须改掉。
 
 ---
 
@@ -186,6 +197,24 @@ cd D:\LLD_project\LLD_Multiplier
 - 大文件（>5 MB 的 CSV、论文 PDF）不进 git，用 `doc/` 说明位置。
 - 提交信息：中文、动词开头、一句话说清改了什么（例：`新增 v0.3 全局平滑核查表`）。
 - 涉及医学结论的文案，必须同时给出「研究性 / 不用于手术决策 / 数据等级」。
+
+### 10.1 文档同步清单（每次提交前自查）
+
+**任何改动都要同步文档，否则下一次接手的人（或 AI）会按旧状态工作。**
+
+| 你改了什么 | 必须同步 |
+|---|---|
+| 数据 / 模型（`data/**`、`tools/build_model.py`） | `doc/DATA_SPEC.md`（字段与校验）、`README.md`（数据现状）、`CHANGELOG.md` |
+| 算法 / 接口（`src/core/**`） | `doc/ARCHITECTURE.md` §4 契约、`AGENT.md` §5、`tests/core.test.js` |
+| 页面 / 交互（`src/web/**`） | `README.md`（快速开始）、`shortcut.md`（命令与路径） |
+| 进度（做完/开始某个工作包） | `README.md` 阶段表、`doc/ROADMAP.md`（工作包状态 + 里程碑）、`CHANGELOG.md` |
+| 新增或移动文件 | `README.md` 目录树、`AGENT.md` §2 仓库地图、`shortcut.md` |
+| 依赖 / 环境 | `requirements.txt`、`AGENT.md` §6 |
+
+两条习惯：
+
+1. **同一事实只写一处**，其他地方引用（例如成熟长度只写在 `doc/DATA_SPEC.md`，别的地方给链接）。
+2. 提交前搜一遍旧状态词：`未开始`、`暂无`、`未建`、`一行没写`、`空`。
 
 ---
 
