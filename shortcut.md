@@ -8,24 +8,30 @@
 |---|---|
 | 项目门面 / AI 手册 | `README.md` / `AGENT.md` |
 | 规划 / 架构 / 数据规格 | `doc/ROADMAP.md` / `doc/ARCHITECTURE.md` / `doc/DATA_SPEC.md` |
-| 最新代码（v0.3） | `build_global_growth.py` |
-| 当前最新数据表（v0.2） | `data/v0.2/中国化疗儿童生长潜能_平滑优化版.xlsx`（工作区 `优化版/` 有同一份） |
+| **网页 demo** | `src/web/index.html`（双击即开，不用服务器） |
+| 计算内核 | `src/core/lld-core.js`（`LLD.createModel` / `predict` / `compareSides`） |
+| 前端模型（生成物） | `data/v0.2/model.json`、`model.js` |
+| 最新研究代码（v0.3） | `build_global_growth.py` |
+| 当前最新数据表（v0.2） | `data/v0.2/中国化疗儿童生长潜能_平滑优化版.xlsx` |
 | 0–8 岁参照数据（P3–P97 / ±3SD） | `data/reference/中国儿童0至8岁下肢长真实参照数据.xlsx` |
 | v0.1 表 | `data/v0.1/中国正常儿童下肢生长乘数系数表_v0.1.xlsx` |
 | 技术评估报告 | 工作区 `优化版_分析/评估报告_平滑优化版.docx` |
-| v0.1 管线 | 工作区 `analysis/build_curves.py`、`make_excel.py` |
 | 论文 / PPT / Excel 计算器 | `Knowledge/` |
 
 ## 命令
 
 ```powershell
-# --- v0.3 全局平滑（当前因缺 artifact_tool 跑不通，见 AGENT.md §6）
-cd D:\LLD_project\LLD_Multiplier
-& C:\Users\Lenovo\anaconda3\python.exe build_global_growth.py
+# --- 打开 demo（也可以直接双击 src\web\index.html）
+start src\web\index.html
 
-# --- v0.1（需先补 paley_clean.json）
-cd D:\LLD_project\analysis
-& C:\Users\Lenovo\anaconda3\python.exe build_curves.py
+# --- 改数据后重建模型（校验不过会报错且不写文件）
+& C:\Users\Lenovo\anaconda3\python.exe tools\build_model.py
+
+# --- 内核测试
+node --test tests/core.test.js
+
+# --- v0.3 全局平滑（当前因缺 artifact_tool 跑不通，见 AGENT.md §6）
+& C:\Users\Lenovo\anaconda3\python.exe build_global_growth.py
 
 # --- 仓库
 git -C D:\LLD_project\LLD_Multiplier status
