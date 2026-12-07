@@ -1,0 +1,11 @@
+# 运行研究脚本所需依赖（Python 3.12+）
+# 本机已有：C:\Users\Lenovo\anaconda3\python.exe（Anaconda 3.13）
+
+numpy>=1.26
+scipy>=1.11        # PCHIP、样条、SLSQP、linprog
+matplotlib>=3.8    # v0.1 作图
+openpyxl>=3.1      # 工作簿读写
+
+# 注意：build_global_growth.py 还 import 了 artifact_tool，
+# 该包不存在于 PyPI，当前环境无法安装 —— 阶段 1 需改用 openpyxl 导出。
+# 详见 AGENT.md §8 的 C5 与 doc/ROADMAP.md 的工作包 1.2。
