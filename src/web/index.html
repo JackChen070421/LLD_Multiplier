@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>中国儿童下肢生长潜能预测器 · 研究演示</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>中国儿童下肢生长潜能预测器</h1>
+      <p class="sub">乘数法 · 第一版演示 · 研究性工具，不用于临床决策</p>
+    </div>
+    <div class="badge" id="model-badge">模型加载中…</div>
+  </header>
+
+  <main class="layout">
+    <!-- ---------------------------------------------------------- 输入 -->
+    <section class="card" aria-labelledby="input-title">
+      <h2 id="input-title">输入</h2>
+
+      <div class="field">
+        <span class="field-label">性别</span>
+        <div class="segmented">
+          <label><input type="radio" name="sex" value="male" checked><span>男</span></label>
+          <label><input type="radio" name="sex" value="female"><span>女</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">队列</span>
+        <div class="segmented">
+          <label><input type="radio" name="cohort" value="chemo" checked><span>中国化疗儿童</span></label>
+          <label><input type="radio" name="cohort" value="normal"><span>中国正常儿童</span></label>
+        </div>
+        <p class="hint" id="cohort-hint"></p>
+      </div>
+
+      <div class="field">
+        <span class="field-label">年龄</span>
+        <div class="inline">
+          <input type="number" id="age-years" min="0" max="18" step="1" value="9" inputmode="numeric">
+          <span class="unit">岁</span>
+          <input type="number" id="age-months" min="0" max="11" step="1" value="6" inputmode="numeric">
+          <span class="unit">月</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">测量方式</span>
+        <div class="segmented">
+          <label><input type="radio" name="mode" value="segments" checked><span>分骨（股骨 + 胫骨）</span></label>
+          <label><input type="radio" name="mode" value="total"><span>只测总长</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">当前长度（cm）</span>
+        <table class="inputs">
+          <thead>
+            <tr><th></th><th id="col-seg-1">股骨</th><th id="col-seg-2">胫骨</th></tr>
+          </thead>
+          <tbody>
+            <tr id="row-right">
+              <th>右侧</th>
+              <td><input type="number" id="r-1" min="0" max="120" step="0.1" inputmode="decimal" placeholder="—"></td>
+              <td><input type="number" id="r-2" min="0" max="120" step="0.1" inputmode="decimal" placeholder="—"></td>
+            </tr>
+            <tr id="row-left">
+              <th>左侧</th>
+              <td><input type="number" id="l-1" min="0" max="120" step="0.1" inputmode="decimal" placeholder="—"></td>
+              <td><input type="number" id="l-2" min="0" max="120" step="0.1" inputmode="decimal" placeholder="—"></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="hint">可只填一侧；两侧都填才会计算 LLD。留空表示未测量。</p>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="reset" class="ghost">清空长度</button>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------- 结果 -->
+    <section class="card results" aria-labelledby="result-title">
+      <h2 id="result-title">结果</h2>
+
+      <div id="state-empty" class="state">
+        <p>填写一侧或两侧的当前长度后自动计算。</p>
+      </div>
+
+      <div id="state-error" class="state error" hidden>
+        <p id="error-text"></p>
+      </div>
+
+      <div id="state-result" hidden>
+        <div class="summary-row">
+          <div class="summary">
+            <span class="summary-label">年龄</span>
+            <span class="summary-value" id="res-age">—</span>
+          </div>
+          <div class="summary">
+            <span class="summary-label">参照人群</span>
+            <span class="summary-value" id="res-cohort">—</span>
+          </div>
+          <div class="summary">
+            <span class="summary-label">数据等级</span>
+            <span class="summary-value" id="res-grade">—</span>
+          </div>
+        </div>
+
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>部位</th>
+              <th class="num">当前 (cm)</th>
+              <th class="num">乘数 M</th>
+              <th class="num">预计成年 (cm)</th>
+              <th class="num">剩余生长 (cm)</th>
+              <th class="num">等级</th>
+            </tr>
+          </thead>
+          <tbody id="result-body"></tbody>
+        </table>
+
+        <div class="lld-card" id="lld-card">
+          <div class="lld-main">
+            <span class="summary-label">预计成年 LLD</span>
+            <span class="lld-value" id="lld-value">—</span>
+            <span class="lld-side" id="lld-side"></span>
+          </div>
+          <div class="lld-extra">
+            <span class="summary-label">生长抑制</span>
+            <span id="lld-inhibition">—</span>
+          </div>
+        </div>
+
+        <ul class="warnings" id="warnings"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="disclaimer">
+    <p>
+      <strong>研究性工具。</strong>本页面基于群体中位数乘数给出估算，不含个体离散度，不是预测区间；
+      0–8 岁化疗段为外推情景（C 级）；结果不构成诊断、手术时机或截骨量建议。
+    </p>
+    <p class="sources">
+      数据：Li 2016（8–18 岁化疗乘数）；中国 0–8 岁下肢长参照（张亚钦 2021）；Paley 2000（对照）。
+      详见仓库 <code>doc/DATA_SPEC.md</code>。
+    </p>
+  </footer>
+
+  <!-- 模型数据：换数据版本时只改这一行 -->
+  <script src="../../data/v0.2/model.js"></script>
+  <script src="../core/lld-core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -17,7 +17,8 @@ data/
 ```
 
 版本目录的正式结构（`model.json` + `detail.csv` + `SOURCES.md`）见 `doc/DATA_SPEC.md` §1；
-v0.1 / v0.2 是加规格之前的历史版本，保留原样，不再改造。
+v0.2 已经由 `tools/build_model.py` 生成 `model.json` / `model.js`（前端直接加载），
+v0.1 是加规格之前的历史版本，保留原样。
 
 ## reference/中国儿童0至8岁下肢长真实参照数据.xlsx
 

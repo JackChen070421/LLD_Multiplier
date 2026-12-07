@@ -10,7 +10,7 @@
 | 阶段 | 目标 | 状态 |
 |---|---|---|
 | 0 地基 | 仓库结构、文档、数据口径与算法约定 | 2026-12-07 完成 |
-| 1 本地网页预测器 | 单页应用 + 可跨端复用的计算内核 + 0–8 岁曲线定版与准确性评估 | 未开始 |
+| 1 本地网页预测器 | 单页应用 + 可跨端复用的计算内核 + 0–8 岁曲线定版与准确性评估 | **进行中**：内核与第一版 demo 可用；0–8 定版、准确性评估未做 |
 | 2 公网站点 | 公网可访问、HTTPS、隐私合规 | 未开始 |
 | 3 鸿蒙应用 | HarmonyOS（ArkTS）应用 | 未开始 |
 
@@ -32,8 +32,14 @@ LLD_Multiplier/
 │   ├── ROADMAP.md            三阶段规划、验收标准、风险
 │   ├── ARCHITECTURE.md       目标架构、目录、计算内核契约、跨端策略
 │   └── DATA_SPEC.md          数据规格：字段、版本、精度、验证规则
-├── data/                     已入库的最终数据（参照数据 + v0.1/v0.2 交付物）
-├── src/                      产品代码（阶段 1 开始填充）
+├── data/
+│   ├── reference/            0–8 岁参照数据（只读）
+│   ├── v0.1/ v0.2/           历史交付物；v0.2 含生成的 model.json / model.js
+├── src/
+│   ├── core/lld-core.js      计算内核（纯函数，浏览器与 Node 通用）
+│   └── web/                  第一版网页 demo（双击 index.html 即可用）
+├── tools/build_model.py      数据构建：工作簿 → 模型文件（带校验，不过不产物）
+├── tests/core.test.js        内核测试（node --test）
 └── Knowledge/                论文、PPT 导出件、Excel 计算器 —— 读懂项目先看这里
 ```
 
@@ -44,12 +50,34 @@ LLD_Multiplier/
 
 | 我想… | 从这里开始 |
 |---|---|
+| **用一下预测器** | 双击 `src/web/index.html`（离线可用，不用装环境、不用起服务器） |
 | 搞懂这个软件要做什么 | `Knowledge/中国儿童下肢生长潜能预测软件开发.pdf`（PPT 导出件） |
 | 看已有数据表 | `data/v0.2/中国化疗儿童生长潜能_平滑优化版.xlsx`（8 表 + 逐日龄 CSV） |
 | 看参照数据（0–8 岁百分位） | `data/reference/中国儿童0至8岁下肢长真实参照数据.xlsx` |
 | 看方法论与已知问题 | 工作区 `优化版_分析/评估报告_平滑优化版.docx` |
-| 跑算法 | `python build_global_growth.py`，依赖与坑见 `AGENT.md` §6 |
+| 改数据点 / 出模型 | `python tools/build_model.py`，见下节 |
 | 开始做产品 | `doc/ROADMAP.md` 阶段 1 |
+
+## 迭代方式
+
+**改数据点**（乘数表更新后）：
+
+```powershell
+# 1) 改 data/v0.2/ 里的工作簿（或换新版本工作簿）
+# 2) 生成模型：校验不过会报错并且不写文件
+python tools/build_model.py
+# 3) 刷新页面即可（页面加载 data/v0.2/model.js）
+```
+
+**改界面**：只动 `src/web/styles.css`（样式）与 `src/web/app.js`（交互），内核不用碰。
+
+**改算法/接口**：只动 `src/core/lld-core.js`，然后跑测试：
+
+```powershell
+node --test tests/core.test.js
+```
+
+换数据版本时，只改 `src/web/index.html` 里那行 `data/v0.2/model.js` 的路径。
 
 ## 方法一句话
 
@@ -76,3 +104,8 @@ LLD_Multiplier/
 - **不要用于**：手术时机、截骨量、任何临床决策；也不要把输出当成个体预测区间——低龄段有正常儿童 P3–P97 可作参照，
   但化疗人群只有中位数，成年端点也只有 P50，尚构不成真正的预测区间；
 - 8 岁接缝处存在建模伪影（速度谷、加速度折点、股胫比折返），详见 `doc/DATA_SPEC.md` 与评估报告。
+
+## 维护约定
+
+改完代码或数据，顺手同步 `README.md` / `AGENT.md` / `CHANGELOG.md` / `doc/`——对照清单见 `AGENT.md` §10.1。
+文档与代码不一致，等同于 bug。
