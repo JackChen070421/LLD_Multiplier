@@ -34,7 +34,7 @@ LLD_Multiplier/
 ├── tests/
 │   └── core.test.js           内核测试（node --test）
 ├── doc/                       ROADMAP / ARCHITECTURE / DATA_SPEC / reviews
-├── dist/                      发布产物（可选，git 忽略）
+├── dist/                      发布产物（阶段 2 用，暂未创建；git 忽略）
 └── Knowledge/
 ```
 
