@@ -1,0 +1,25 @@
+# --- 系统 ---
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+
+# --- 构建产物（可再生成） ---
+dist/
+_global_preview.png
+*.tmp
+~$*
+
+# --- 大文件 / 中间产物（可再生成，见 doc/ARCHITECTURE.md §8 迁移清单） ---
+*日龄.csv
+*日龄_v*.csv
+
+# --- 本地环境 ---
+.env
+.vscode/
+.idea/
