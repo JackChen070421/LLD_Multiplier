@@ -32,8 +32,14 @@ LLD_Multiplier/
 │   ├── ROADMAP.md            三阶段规划、验收标准、风险
 │   ├── ARCHITECTURE.md       目标架构、目录、计算内核契约、跨端策略
 │   └── DATA_SPEC.md          数据规格：字段、版本、精度、验证规则
-├── data/                     已入库的最终数据（参照数据 + v0.1/v0.2 交付物）
-├── src/                      产品代码（阶段 1 开始填充）
+├── data/
+│   ├── reference/            0–8 岁参照数据（只读）
+│   ├── v0.1/ v0.2/           历史交付物；v0.2 含生成的 model.json / model.js
+├── src/
+│   ├── core/lld-core.js      计算内核（纯函数，浏览器与 Node 通用）
+│   └── web/                  第一版网页 demo（双击 index.html 即可用）
+├── tools/build_model.py      数据构建：工作簿 → 模型文件（带校验，不过不产物）
+├── tests/core.test.js        内核测试（node --test）
 └── Knowledge/                论文、PPT 导出件、Excel 计算器 —— 读懂项目先看这里
 ```
 
@@ -44,12 +50,34 @@ LLD_Multiplier/
 
 | 我想… | 从这里开始 |
 |---|---|
+| **用一下预测器** | 双击 `src/web/index.html`（离线可用，不用装环境、不用起服务器） |
 | 搞懂这个软件要做什么 | `Knowledge/中国儿童下肢生长潜能预测软件开发.pdf`（PPT 导出件） |
 | 看已有数据表 | `data/v0.2/中国化疗儿童生长潜能_平滑优化版.xlsx`（8 表 + 逐日龄 CSV） |
 | 看参照数据（0–8 岁百分位） | `data/reference/中国儿童0至8岁下肢长真实参照数据.xlsx` |
 | 看方法论与已知问题 | 工作区 `优化版_分析/评估报告_平滑优化版.docx` |
-| 跑算法 | `python build_global_growth.py`，依赖与坑见 `AGENT.md` §6 |
+| 改数据点 / 出模型 | `python tools/build_model.py`，见下节 |
 | 开始做产品 | `doc/ROADMAP.md` 阶段 1 |
+
+## 迭代方式
+
+**改数据点**（乘数表更新后）：
+
+```powershell
+# 1) 改 data/v0.2/ 里的工作簿（或换新版本工作簿）
+# 2) 生成模型：校验不过会报错并且不写文件
+python tools/build_model.py
+# 3) 刷新页面即可（页面加载 data/v0.2/model.js）
+```
+
+**改界面**：只动 `src/web/styles.css`（样式）与 `src/web/app.js`（交互），内核不用碰。
+
+**改算法/接口**：只动 `src/core/lld-core.js`，然后跑测试：
+
+```powershell
+node --test tests/core.test.js
+```
+
+换数据版本时，只改 `src/web/index.html` 里那行 `data/v0.2/model.js` 的路径。
 
 ## 方法一句话
 

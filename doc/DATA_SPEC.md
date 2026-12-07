@@ -19,36 +19,47 @@
 
 ---
 
-## 2. `model.json` 结构（目标）
+## 2. `model.json` 结构（v0.2 已实现）
 
 ```jsonc
 {
   "schema": "lld-multiplier/1",
-  "version": "0.4.0",
-  "generatedAt": "2026-12-15",
-  "sources": [{ "id": "LI2016", "cite": "...", "doi": "..." }],
-  "assumptions": ["0–8 岁为外推情景", "c 为常数"],
+  "version": "0.2.0",
+  "generatedAt": "2026-12-07",
+  "source": { "workbook": "data/v0.2/….xlsx", "sheets": ["男童_月龄", "女童_月龄"], "data": ["…"] },
+  "assumptions": ["8–18 岁为 Li 2016 实测", "0–8 岁为外推情景（C 级）", "…"],
+  "cohorts": {
+    "chemo":  { "label": "中国化疗儿童", "segments": ["femur", "tibia", "total"], "ageRangeYears": [0, 18] },
+    "normal": { "label": "中国正常儿童", "segments": ["total"],                  "ageRangeYears": [0, 8]  }
+  },
   "sexes": {
     "male": {
-      "matureLengthCm": { "total": 79.8, "femur": 42.3, "tibia": 36.9 },
-      "nodes": {
-        "ageYears": [0, 0.0833, 0.1667, 0.25, "…", 18],
-        "M":   { "mean": [...], "femur": [...], "tibia": [...] },
-        "Lcm": { "mean": [...], "femur": [...], "tibia": [...] },
-        "vCmPerYear": { "femur": [...], "tibia": [...] },
-        "Gcm": { "femur": [...], "tibia": [...] },
-        "ratioFT": [...],
-        "grade": ["C", "C", "…", "A", "B"]
+      "label": "男",
+      "ageMonths": [0, 1, 2, "…", 216],
+      "series": {
+        "chemo":  { "femur": [...], "tibia": [...], "total": [...] },
+        "normal": { "total": [16.8…, null, null] },        // 97 个月以后为 null
+        "paley":  { "femur": [...], "tibia": [...], "total": [...] }
+      },
+      "grade": {
+        "chemo":  ["C", "C", "…", "A", "B"],
+        "normal": ["A", "B", …]
       }
     },
     "female": { }
   },
-  "warnings": ["8 岁附近速度/加速度为建模值", "化疗段 0–8 岁未验证"]
+  "warnings": ["研究性工具，不用于手术决策", "0–8 岁化疗段为外推情景（C 级）"]
 }
 ```
 
-**为什么是逐月而不是逐日**：网页端只需 217 个节点 + PCHIP 插值即可达到 0.1 mm 级精度且体积 < 100 KB；
+**为什么是逐月而不是逐日**：前端只需 217 个节点 + PCHIP 插值，体积约 60 KB；
 逐日 CSV 是给 Excel 用户与核查用的，不进前端。
+
+**为什么没有成熟长度字段**：`预计成年长度 = 当前长度 × M`，`剩余生长 = 当前长度 × (M − 1)`，
+两者都不需要成熟长度。少一个可漂移的常量。
+
+**双文件**：`model.json`（规范产物）与 `model.js`（同一份数据的 `window.LLD_MODEL` 包装，供 `file://` 加载），
+由 `tools/build_model.py` 一次生成。
 
 ---
 
@@ -56,14 +67,13 @@
 
 | 字段 | 单位 | 说明 |
 |---|---|---|
-| `ageYears` | 年 | 0–18，逐月节点；`ageDays = round(ageYears × 365.25)` |
-| `M.mean / .femur / .tibia` | — | 乘数 = 成年长度 ÷ 当前长度；**文献均值**与**分骨值**各自独立 |
-| `Lcm` | cm | 当前骨长估计 = 成年长度 ÷ M |
-| `Gcm` | cm | 剩余生长 = 成年长度 − 当前长度 |
-| `vCmPerYear` | cm/年 | 解析导数，不用差分 |
-| `acc` | cm/年² | 仅在诊断表出现，界面不展示 |
-| `ratioFT` | — | 股骨/胫骨长度比，8 岁前后口径不同，需标注 |
-| `grade` | 枚举 | `A` 原文节点 ／ `B` 保节点插值 ／ `C` 低龄外推 |
+| `ageMonths` | 月 | 0…216，逐月节点；`ageYears = ageMonths / 12` |
+| `series[cohort][segment]` | — | 乘数 `M = 成年长度 ÷ 当前长度`；`null` 表示该年龄无数据 |
+| `grade[cohort][i]` | 枚举 | 第 i 个月的等级：`A` 原始节点 / `B` 节点间插值 / `C` 外推 |
+| `cohorts[*].segments` | — | 该队列提供哪些乘数：化疗三套，正常只有 `total` |
+| `cohorts[*].ageRangeYears` | 年 | 该队列的合法年龄范围；越界由内核报 `OUT_OF_RANGE` |
+
+派生量（长度、剩余生长、LLD、生长抑制）**不落盘**，由内核按输入即时计算，避免存两份真值。
 
 ---
 
@@ -90,17 +100,19 @@
 
 ## 6. 生成时必须通过的校验
 
+`tools/build_model.py` 在写文件前跑以下检查，任一不过 → 退出码 1，**不产出文件**：
+
 | # | 校验 | 阈值 |
 |---|---|---|
-| 1 | `M` 单调不增、`M(原点) = max` | 严格 |
-| 2 | `L` 单调不减、`v ≥ 0` | 严格 |
-| 3 | 原始节点过点误差 | < 1e-8 |
-| 4 | 8 岁处速度/加速度残差（v0.3+） | < 1e-6 |
-| 5 | 成年长度与来源值差 | ≤ 0.1 cm |
-| 6 | 每行都有 `grade`，JSON 通过 schema 校验 | 严格 |
-| 7 | 产物内嵌 `version` + `generatedAt` + 来源 | 严格 |
+| 1 | 工作簿含 `男童_月龄` / `女童_月龄`，且 20 个列名齐全 | 严格（缺列直接失败） |
+| 2 | 每个性别 217 个逐月节点，月龄 = 0…216 连续 | 严格 |
+| 3 | `chemo` / `paley` 各段无空值，长度与 `ageMonths` 一致 | 严格 |
+| 4 | 乘数单调不增、首节点为最大值、末节点 = 1 | 容差 1e-9 / 1e-6 |
+| 5 | `normal` 在 0–96 月有值、97 月以后为空（且单调不增） | 严格 |
+| 6 | 数据性质列只出现 `Li表2原值/插值/外推（未验证）` | 未知标签直接失败 |
+| 7 | 产物内嵌 `version` + `generatedAt` + 来源 + 假设 | 严格 |
 
-任何一条不过 → 构建失败，不产出文件。
+改数据后请务必先跑一次构建，确认没有把坏值带进前端。
 
 ---
 

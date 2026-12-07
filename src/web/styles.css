@@ -1,0 +1,336 @@
+/* 第一版演示样式：只求清楚，不求好看。后续美化集中改这个文件。 */
+
+:root {
+  --ink: #1f2933;
+  --muted: #667085;
+  --line: #e4e7ec;
+  --bg: #f7f8fa;
+  --card: #ffffff;
+  --accent: #1f5fa8;
+  --accent-soft: #eaf2fb;
+  --warn-ink: #8a5a00;
+  --warn-bg: #fff8e8;
+  --error: #b42318;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 24px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.topbar .sub {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.badge {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px 24px 8px;
+}
+
+@media (max-width: 880px) {
+  .layout { grid-template-columns: 1fr; }
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.card h2 {
+  margin: 0 0 16px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.card h3 {
+  margin: 20px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------- 表单 */
+
+.field { margin-bottom: 16px; }
+
+.field-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--card);
+}
+
+.segmented label { cursor: pointer; }
+
+.segmented input { position: absolute; opacity: 0; pointer-events: none; }
+
+.segmented span {
+  display: block;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--ink);
+  border-right: 1px solid var(--line);
+  transition: background .12s ease, color .12s ease;
+}
+
+.segmented label:last-child span { border-right: 0; }
+
+.segmented input:checked + span,
+.segmented label.is-active span {
+  background: var(--accent);
+  color: #fff;
+}
+
+.segmented input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.inline input[type="number"] { width: 72px; }
+
+.unit { color: var(--muted); font-size: 13px; }
+
+input[type="number"] {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+}
+
+input[type="number"]:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+input[type="number"]:disabled {
+  background: var(--bg);
+  color: var(--muted);
+}
+
+.inputs {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.inputs th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 2px 4px;
+}
+
+.inputs td { padding: 3px 4px; }
+
+/* 总长模式只保留一列 */
+.inputs.mode-total th:nth-child(3),
+.inputs.mode-total td:nth-child(3) { display: none; }
+
+.hint {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.hint.warn { color: var(--warn-ink); }
+
+.actions { margin-top: 18px; }
+
+button.ghost {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+button.ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------------------------------------------------------- 结果 */
+
+.state { color: var(--muted); padding: 8px 0; }
+
+.state.error {
+  color: var(--error);
+  background: #fdf0ef;
+  border: 1px solid #f5c6c2;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.summary-row {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+
+.summary { display: flex; flex-direction: column; gap: 2px; }
+
+.summary-label {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.summary-value { font-weight: 600; }
+
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.results-table th,
+.results-table td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.results-table thead th {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.results-table .num { text-align: right; }
+
+.results-table tr.is-total td { font-weight: 600; }
+
+.results-table td.muted { color: var(--muted); }
+
+.lld-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding: 14px 16px;
+  background: var(--accent-soft);
+  border: 1px solid #cfe0f5;
+  border-radius: 10px;
+}
+
+.lld-main { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+
+.lld-value { font-size: 24px; font-weight: 600; color: var(--accent); }
+
+.lld-side { color: var(--muted); font-size: 12px; }
+
+.lld-extra { display: flex; align-items: baseline; gap: 8px; }
+
+.warnings {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.warnings li {
+  padding: 8px 12px;
+  margin-bottom: 6px;
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+/* ---------------------------------------------------------- 等级 */
+
+.grade {
+  display: inline-block;
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.grade-A { background: #e8f5ee; color: #0f7b3f; }
+.grade-B { background: #fff4d6; color: #8a5a00; }
+.grade-C { background: #fdecec; color: #a4262c; }
+
+/* ---------------------------------------------------------- 页脚 */
+
+.disclaimer {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 8px 24px 32px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.disclaimer p { margin: 6px 0; }
+
+.disclaimer code {
+  font-family: Consolas, "Cascadia Mono", monospace;
+  font-size: 11px;
+}

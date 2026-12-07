@@ -43,8 +43,11 @@ Paley 乘数法给出了一种群体层面的估计：
 | `doc/ROADMAP.md` | 三阶段范围、里程碑、验收标准、风险 | ✅ |
 | `doc/ARCHITECTURE.md` | 目标架构、目录规划、计算内核契约、跨端与部署 | ✅ |
 | `doc/DATA_SPEC.md` | 数据字段、版本、精度、验证规则 | ✅ |
-| `data/` | 已入库的最终数据：`reference/`（0–8 岁参照）、`v0.1/`、`v0.2/` | ✅ |
-| `src/` | 产品代码（阶段 1 填充：`core/` + `web/`） | 空 |
+| `data/` | `reference/`（0–8 岁参照）、`v0.1/`、`v0.2/`，含生成的 `model.json` / `model.js` | ✅ |
+| `src/core/lld-core.js` | 计算内核：PCHIP + `createModel` / `predict` / `compareSides` | ✅ |
+| `src/web/` | 第一版网页 demo（双击 `index.html`） | ✅ |
+| `tools/build_model.py` | 工作簿 → 模型文件，7 条校验 | ✅ |
+| `tests/core.test.js` | 内核测试（`node --test tests/core.test.js`） | ✅ |
 | `Knowledge/` | 论文、PPT 导出件、Excel 计算器 | ✅ 已入库 |
 
 ---
@@ -200,10 +203,16 @@ cd D:\LLD_project\LLD_Multiplier
 7. 与 Paley、正常儿童的独立对照，给出 C1/C2 残差与速度单调性报告；
 8. 低龄段用 P3–P97 给出「这个孩子落在什么位置」，并说明不能当预测区间用。
 
-**P1 — 产品内核**
-9. `src/core/`：纯函数（`model.js` / `interp.js` / `predict.js`），无 DOM、无依赖，输入校验 + 查表 + 插值；
-10. `src/web/`：单页、零构建、读 JSON 数据，显示 M / 成年长度 / 剩余生长 / 数据等级 / 免责声明；
-11. `tests/`：单调性、过点、边界（0–18 岁、非法输入）的黄金样例。
+**P1 — 产品内核（✅ 2026-12-07 首版完成）**
+9. ✅ `src/core/lld-core.js`：单文件内核，`createModel` / `predict` / `compareSides`，无 DOM、无依赖；
+10. ✅ `src/web/`：单页、零构建、读 `data/v0.2/model.js`，显示 M / 成年长度 / 剩余生长 / LLD / 数据等级 / 免责声明；
+11. ✅ `tests/core.test.js`：8 条（单调、过点、等级、边界、双侧对称、插值）。
+
+**P1 — 下一轮（对照 Excel 计算器补齐）**
+12. 骨骺阻滞时机（DF / PT / DF+PT）——需要 `M(手术年龄)` 的算法与安全文案；
+13. 身高预测（Excel 的 Height Worksheet）——需要身高乘数表，当前没有数据；
+14. 足高差修正（把足高差并入 LLD）；
+15. 生长抑制的严格定义（现在用「剩余生长差」近似，Excel 用的是生长速率比）。
 
 **P2 — 打磨**
-12. 不确定度区间（先给参数敏感性上下界）、图表、报告导出。
+16. 不确定度区间（先给参数敏感性上下界）、曲线图、报告导出。
